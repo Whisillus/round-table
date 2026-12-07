@@ -1,8 +1,13 @@
 # Review
 
-Two independent reviews, run in parallel as subagents. Neither reviewer may
-edit files; the lead agent applies fixes and keeps `reviews.md` and
-`sources.md` current.
+Two independent reviews, run in parallel as read-only subagents. Neither
+reviewer may edit files; the lead agent applies fixes and keeps `reviews.md`
+and `sources.md` current.
+
+In DSH, delegate to the `bedivere` and `perceval` presets. In Antigravity
+(`agy`), follow the `bedivere` and `perceval` skills to launch read-only
+subagents in parallel (`define_subagent` with `EnableWriteTools: false` +
+parallel `invoke_subagent`, or a `run_workflow` script).
 
 | Review | Reviewer | Question |
 | --- | --- | --- |

@@ -7,10 +7,12 @@ metadata:
 
 # Write Article
 
-The lead agent writes. Reviewers judge: Bedivere reviews how the text reads,
-Perceval checks whether its content is correct. Working state lives in files so
-that a long session, a compacted context, or a new session can resume without
-relying on memory.
+The lead agent writes. Independent read-only reviewers judge: Bedivere reviews
+how the text reads, Perceval checks whether its content is correct (using the
+corresponding presets in DSH, or the `bedivere` and `perceval` skills via
+read-only subagents in Antigravity). Working state lives in files so that a
+long session, a compacted context, or a new session can resume without relying
+on memory.
 
 ## References
 

@@ -7,13 +7,13 @@ while (( $# > 0 )); do
     case $1 in
         --module)
             if (( $# < 2 )); then
-                printf 'Expected all, skills, or agents after --module.\n' >&2
+                printf 'Expected all, skills, agents, agy, or agy-plugin after --module.\n' >&2
                 exit 2
             fi
             case $2 in
-                all|skills|agents) module=$2 ;;
+                all|skills|agents|agy|agy-plugin) module=$2 ;;
                 *)
-                    printf 'Invalid module: %s (expected all, skills, or agents).\n' "$2" >&2
+                    printf 'Invalid module: %s (expected all, skills, agents, agy, or agy-plugin).\n' "$2" >&2
                     exit 2
                     ;;
             esac
@@ -24,21 +24,30 @@ while (( $# > 0 )); do
             shift
             ;;
         --help)
-            printf 'Usage: bash install.sh [--module {all|skills|agents}] [--overwrite]\nDefault module: all\n'
+            printf 'Usage: bash install.sh [--module {all|skills|agents|agy|agy-plugin}] [--overwrite]\nDefault module: all\n'
             exit 0
             ;;
         *)
-            printf 'Unknown argument: %s\nUsage: bash install.sh [--module {all|skills|agents}] [--overwrite]\n' "$1" >&2
+            printf 'Unknown argument: %s\nUsage: bash install.sh [--module {all|skills|agents|agy|agy-plugin}] [--overwrite]\n' "$1" >&2
             exit 2
             ;;
     esac
 done
 
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-target_dir=${ROUND_TABLE_INSTALL_DIR:-${HOME:?HOME must be set}/.agents}
-if [[ $target_dir != /* ]]; then
-    printf 'Expected an absolute installation directory: %s\n' "$target_dir" >&2
-    exit 2
+if [[ $module == agents || $module == skills || $module == all || $module == agy ]]; then
+    target_dir=${ROUND_TABLE_INSTALL_DIR:-${HOME:?HOME must be set}/.agents}
+    if [[ $target_dir != /* ]]; then
+        printf 'Expected an absolute installation directory: %s\n' "$target_dir" >&2
+        exit 2
+    fi
+fi
+if [[ $module == agy || $module == agy-plugin ]]; then
+    agy_plugin_dir=${ROUND_TABLE_AGY_PLUGIN_DIR:-${HOME:?HOME must be set}/.gemini/config/plugins/round-table}
+    if [[ $agy_plugin_dir != /* ]]; then
+        printf 'Expected an absolute Antigravity plugin directory: %s\n' "$agy_plugin_dir" >&2
+        exit 2
+    fi
 fi
 sources=()
 targets=()
@@ -46,7 +55,19 @@ if [[ $module == agents || $module == all ]]; then
     sources+=("$repo_dir/agents/GLOBAL-AGENTS.md")
     targets+=("$target_dir/AGENTS.md")
 fi
-if [[ $module == skills || $module == all ]]; then
+if [[ $module == agy || $module == agy-plugin ]]; then
+    agy_plugin_src="$repo_dir/agy/plugin"
+    if [[ ! -d $agy_plugin_src || -L $agy_plugin_src || ! -f $agy_plugin_src/plugin.json ]]; then
+        printf 'Expected an Antigravity plugin directory with plugin.json: %s\n' "$agy_plugin_src" >&2
+        exit 1
+    fi
+    plugin_files=$(find "$agy_plugin_src" -mindepth 1 ! -type d | LC_ALL=C sort)
+    while IFS= read -r source; do
+        sources+=("$source")
+        targets+=("$agy_plugin_dir/${source#"$agy_plugin_src/"}")
+    done <<< "$plugin_files"
+fi
+if [[ $module == skills || $module == all || $module == agy ]]; then
     shopt -s nullglob dotglob
     skill_dirs=("$repo_dir"/skills/*)
     if (( ${#skill_dirs[@]} == 0 )); then
