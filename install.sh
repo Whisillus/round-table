@@ -35,8 +35,12 @@ while (( $# > 0 )); do
 done
 
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-if [[ $module == agents || $module == skills || $module == all || $module == agy ]]; then
+if [[ $module == agents || $module == skills || $module == all ]]; then
     target_dir=${ROUND_TABLE_INSTALL_DIR:-${HOME:?HOME must be set}/.agents}
+elif [[ $module == agy ]]; then
+    target_dir=${ROUND_TABLE_INSTALL_DIR:-${HOME:?HOME must be set}/.gemini/config}
+fi
+if [[ $module == agents || $module == skills || $module == all || $module == agy ]]; then
     if [[ $target_dir != /* ]]; then
         printf 'Expected an absolute installation directory: %s\n' "$target_dir" >&2
         exit 2

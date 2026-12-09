@@ -63,19 +63,21 @@ The Antigravity plugin is installed to
 `~/.gemini/config/plugins/round-table/` (containing `plugin.json` and
 `rules/AGENTS.md`, which merges the global working agreements and Arthur's
 lead-agent rules without `.arthur.md` project memory). Skills are installed to
-`~/.agents/skills/` as a single shared source to avoid duplicate loading. Toggle
-the plugin anytime with `agy plugin disable round-table` /
+`~/.gemini/config/skills/` for global discovery across Antigravity CLI, App,
+and IDE. Toggle the plugin anytime with `agy plugin disable round-table` /
 `agy plugin enable round-table`.
 
 Set `ROUND_TABLE_AGY_PLUGIN_DIR` to an absolute path to install the plugin
-elsewhere. Use `--overwrite` to replace differing files when updating.
+elsewhere, or `ROUND_TABLE_INSTALL_DIR` to install skills under another parent
+directory. Use `--overwrite` to replace differing files when updating.
 
 > 在仓库目录运行 `bash install.sh --module agy`，会将 `agy` 插件规则安装到
 > `~/.gemini/config/plugins/round-table/`（合并了全局工作约定与 Arthur 主控规则，
-> 不含 `.arthur.md` 记忆机制），并将全部 skills 安装到 `~/.agents/skills/`（与 DSH
-> 共享单一来源，避免重复加载）。也可使用 `--module agy-plugin` 仅安装插件规则，
-> 通过 `ROUND_TABLE_AGY_PLUGIN_DIR` 自定义插件目录，并通过 `agy plugin enable/disable round-table`
-> 随时开关。
+> 不含 `.arthur.md` 记忆机制），并将全部 skills 安装到 `~/.gemini/config/skills/`
+> （由 Antigravity CLI、App 和 IDE 全局发现）。也可使用 `--module agy-plugin`
+> 仅安装插件规则，通过 `ROUND_TABLE_AGY_PLUGIN_DIR` 自定义插件目录，通过
+> `ROUND_TABLE_INSTALL_DIR` 自定义 skills 的上级目录，并通过
+> `agy plugin enable/disable round-table` 随时开关。
 
 ### Agreements and skills (DSH)
 
