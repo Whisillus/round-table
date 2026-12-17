@@ -20,6 +20,12 @@ gaps and a recommended option.
 Do not invoke Perceval for a single known file or a quick fact that the lead
 agent can check directly in a couple of reads.
 
+## How to delegate in Codex
+
+When authorized, give the read-only `perceval` agent the **Subagent Prompt**
+below, the question, relevant paths or URLs, and the required output format.
+Label any investigation performed locally as such.
+
 ## How to delegate in Antigravity (`agy`)
 
 Run Perceval in an isolated, read-only subagent so the investigation does not

@@ -8,6 +8,8 @@ In DSH, delegate to the `bedivere` and `perceval` presets. In Antigravity
 (`agy`), follow the `bedivere` and `perceval` skills to launch read-only
 subagents in parallel (`define_subagent` with `EnableWriteTools: false` +
 parallel `invoke_subagent`, or a `run_workflow` script).
+In Codex, follow the Codex sections of both skills. If delegation is unavailable
+or unauthorized, report the independent reviews as outstanding.
 
 | Review | Reviewer | Question |
 | --- | --- | --- |

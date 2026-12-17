@@ -2,18 +2,19 @@
 set -euo pipefail
 
 module=all
+usage='Usage: bash install.sh [--module {all|skills|agents|agy|agy-plugin|codex}] [--overwrite]'
 overwrite=false
 while (( $# > 0 )); do
     case $1 in
         --module)
             if (( $# < 2 )); then
-                printf 'Expected all, skills, agents, agy, or agy-plugin after --module.\n' >&2
+                printf 'Expected a module after --module.\n%s\n' "$usage" >&2
                 exit 2
             fi
             case $2 in
-                all|skills|agents|agy|agy-plugin) module=$2 ;;
+                all|skills|agents|agy|agy-plugin|codex) module=$2 ;;
                 *)
-                    printf 'Invalid module: %s (expected all, skills, agents, agy, or agy-plugin).\n' "$2" >&2
+                    printf 'Invalid module: %s\n%s\n' "$2" "$usage" >&2
                     exit 2
                     ;;
             esac
@@ -24,23 +25,19 @@ while (( $# > 0 )); do
             shift
             ;;
         --help)
-            printf 'Usage: bash install.sh [--module {all|skills|agents|agy|agy-plugin}] [--overwrite]\nDefault module: all\n'
+            printf '%s\nDefault module: all\n' "$usage"
             exit 0
             ;;
         *)
-            printf 'Unknown argument: %s\nUsage: bash install.sh [--module {all|skills|agents|agy|agy-plugin}] [--overwrite]\n' "$1" >&2
+            printf 'Unknown argument: %s\n%s\n' "$1" "$usage" >&2
             exit 2
             ;;
     esac
 done
 
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-if [[ $module == agents || $module == skills || $module == all ]]; then
+if [[ $module != agy-plugin ]]; then
     target_dir=${ROUND_TABLE_INSTALL_DIR:-${HOME:?HOME must be set}/.agents}
-elif [[ $module == agy ]]; then
-    target_dir=${ROUND_TABLE_INSTALL_DIR:-${HOME:?HOME must be set}/.gemini/config}
-fi
-if [[ $module == agents || $module == skills || $module == all || $module == agy ]]; then
     if [[ $target_dir != /* ]]; then
         printf 'Expected an absolute installation directory: %s\n' "$target_dir" >&2
         exit 2
@@ -59,6 +56,19 @@ if [[ $module == agents || $module == all ]]; then
     sources+=("$repo_dir/agents/GLOBAL-AGENTS.md")
     targets+=("$target_dir/AGENTS.md")
 fi
+if [[ $module == codex ]]; then
+    codex_home=${CODEX_HOME:-${HOME:?HOME must be set}/.codex}
+    if [[ $codex_home != /* ]]; then
+        printf 'Expected an absolute CODEX_HOME: %s\n' "$codex_home" >&2
+        exit 2
+    fi
+    sources+=("$repo_dir/agy/plugin/rules/AGENTS.md")
+    targets+=("$codex_home/AGENTS.md")
+    for agent in perceval bedivere; do
+        sources+=("$repo_dir/codex/agents/$agent.toml")
+        targets+=("$codex_home/agents/$agent.toml")
+    done
+fi
 if [[ $module == agy || $module == agy-plugin ]]; then
     agy_plugin_src="$repo_dir/agy/plugin"
     if [[ ! -d $agy_plugin_src || -L $agy_plugin_src || ! -f $agy_plugin_src/plugin.json ]]; then
@@ -71,7 +81,7 @@ if [[ $module == agy || $module == agy-plugin ]]; then
         targets+=("$agy_plugin_dir/${source#"$agy_plugin_src/"}")
     done <<< "$plugin_files"
 fi
-if [[ $module == skills || $module == all || $module == agy ]]; then
+if [[ $module == skills || $module == all || $module == agy || $module == codex ]]; then
     shopt -s nullglob dotglob
     skill_dirs=("$repo_dir"/skills/*)
     if (( ${#skill_dirs[@]} == 0 )); then

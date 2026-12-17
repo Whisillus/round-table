@@ -1,6 +1,6 @@
 # Round Table — Working Agreements & Lead Agent Rules
 
-These rules apply globally via the `round-table` Antigravity plugin. They
+These rules apply globally in Antigravity and Codex. They
 describe how work is done, not a checklist to be quoted back. Where a rule
 conflicts with a convention the surrounding code or project instructions already
 establish, the project wins — report the conflict instead of choosing silently.

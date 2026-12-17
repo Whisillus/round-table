@@ -21,6 +21,12 @@ with severity-ordered findings.
 For a few lines in one or two files, the lead agent reviews its own work
 instead of delegating.
 
+## How to delegate in Codex
+
+When authorized, give the read-only `bedivere` agent the review packet from
+step 1 below and the **Subagent Prompt**. Label any local review as a
+self-review, not an independent verdict.
+
 ## How to delegate in Antigravity (`agy`)
 
 1. **Prepare the review packet in the lead agent first**:
